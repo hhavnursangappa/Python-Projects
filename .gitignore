@@ -1,0 +1,4 @@
+*.db
+/workspace.xml
+*.xml
+*.iml

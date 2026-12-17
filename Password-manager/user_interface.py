@@ -1,10 +1,13 @@
 # Import necessary modules
+import webbrowser
 import tkinter as tk
 from tkinter import ttk
 from tkinter import simpledialog, messagebox
 import ttkbootstrap as btk
+from ttkbootstrap.scrolled import ScrolledFrame
 from ttkbootstrap.constants import *
 from PIL import ImageTk, Image
+from utilities import FontStyles
 
 import sys
 import random
@@ -18,6 +21,7 @@ db = Database()  # Instantiate the database object
 
 class UserInterface:
 	"""Class definition for the first window that appears when the application is booted."""
+
 	def __init__(self):
 		"""Constructor for the User Interface class."""
 
@@ -26,6 +30,9 @@ class UserInterface:
 		self.root.protocol("WM_DELETE_WINDOW", self.close_all_windows)
 		self.root.iconbitmap(".\\icons\\key_icon.ico")
 		self.root.geometry("1200x650")
+		self.root.bind('<Return>', self.command_login_password_vault)
+		self.root.option_add('*font', 'Consolas 12')
+		self.root.option_add('*Dialog.msg.font', 'Consolas 12')
 
 		logo = Image.open("images/password_manager.png")
 		logo = ImageTk.PhotoImage(logo)
@@ -49,28 +56,28 @@ class UserInterface:
 		right_top_frame = tk.Frame(self.root)
 		right_top_frame.pack(side='top')
 
-		welcome_label = tk.Label(right_top_frame, text="Welcome to your \nPassword manager !", font=('Constantia', 26))
+		welcome_label = tk.Label(right_top_frame, text="Welcome to your \nPassword manager !", font=FontStyles.HEADING1.value)
 		welcome_label.pack(side='top', padx=5, pady=25)
 
-		description_label = tk.Label(right_top_frame, text="\nYour personal vault to manage all your \npasswords in one place.\n\nOne password to remember them all !!!",
-									 font=('Constantia', 16))
+		description_label = tk.Label(right_top_frame, text="\nOne for PayPal, one for Outlook, \nOne for Gmail, one for Facebook,.\n\n And one password to rule them all !!!",
+									font=FontStyles.HEADING2.value)
 		description_label.pack(side='top', padx=5, pady=5)
 
-		prompt_label = tk.Label(right_top_frame, text="\nEnter Master Password:", justify="left", font=('Constantia', 14))
+		prompt_label = tk.Label(right_top_frame, text="\nEnter Master Password:", justify="left", font=FontStyles.HEADING3.value)
 		prompt_label.pack(side='top', padx=15, pady=5, anchor="w")
 
-		password_entry_field = tk.Entry(right_top_frame, width=450, font=('Constantia', 14), show='*')
-		password_entry_field.pack(side='top', padx=15, pady=5)
+		self.login_password_field = tk.Entry(right_top_frame, width=450, font=FontStyles.HEADING3.value, show=u'•')
+		self.login_password_field.pack(side='top', padx=15, pady=5)
 
 		right_bottom_frame = tk.Frame(self.root)
 		right_bottom_frame.pack(side='top')
 
-		login_button = tk.Button(right_bottom_frame, text="Login", width=12, font=('Constantia', 14), command=partial(self.command_login_password_vault, None))
+		login_button = tk.Button(right_bottom_frame, text="Login", width=12, font=FontStyles.HEADING3.value, command=partial(self.command_login_password_vault, None))
 		login_button.pack(side='left', padx=5, pady=35)
 
 		self.master_data_empty = db.sql_is_master_table_empty()
 		if self.master_data_empty:
-			create_btn = tk.Button(right_bottom_frame, text="Create Vault", width=15, font=('Constantia', 14), command=self.open_create_vault_window)
+			create_btn = tk.Button(right_bottom_frame, text="Create Vault", width=15, font=FontStyles.HEADING3.value, command=self.open_create_vault_window)
 			create_btn.pack(side='left', padx=5, pady=35)
 
 		self.center_position_window(self.root)
@@ -90,11 +97,11 @@ class UserInterface:
 		frame = tk.Frame(self.login_window)
 		frame.pack(side='top')
 
-		prompt_label = tk.Label(frame, text="Enter master password to login", font=('Constantia', 14))
+		prompt_label = tk.Label(frame, text="Enter master password to login", font=FontStyles.HEADING3.value)
 		prompt_label.pack(side='top', padx=5, pady=5)
 
-		self.login_password_field = tk.Entry(frame, show='*', width=15)
-		self.login_password_field.pack(side='top', padx=5, pady=5)
+		# self.login_password_field = tk.Entry(frame, show='*', width=15)
+		# self.login_password_field.pack(side='top', padx=5, pady=5)
 
 		login_button = tk.Button(frame, text="Login", width=10, command=partial(self.command_login_password_vault, None))
 		login_button.pack(side='top', padx=5, pady=5)
@@ -114,27 +121,25 @@ class UserInterface:
 			while not user_can_login:
 				if read_pwd != master_pwd:
 					if attempt < 3:
-						read_pwd = simpledialog.askstring(title="Login Failed", prompt=f"Wrong password. Attempts left: {3 - attempt}. \nPlease try again: ", show='*')
+						read_pwd = simpledialog.askstring(title="Login Failed", prompt=f"Wrong password. Attempts left: {3 - attempt}. \nPlease try again: ", show=u'•')
 						if read_pwd is not None:
 							attempt += 1
 						else:
 							self.login_window.destroy()
 							break
 					else:
-						messagebox.showinfo("Login Failed", "You have exhausted your attempts. \nThe application is going to terminate now.")
+						messagebox.showinfo(title="Login Failed", message="You have exhausted your attempts. \nThe application is going to terminate now.")
 						self.close_all_windows()
 				else:
 					user_can_login = True
 
 			if user_can_login:
-				self.login_window.withdraw()
 				self.root.withdraw()
-				messagebox.showinfo("Login Successful", "You have successfully logged in")
+				messagebox.showinfo(title="Login Successful", message="You have successfully logged in", parent=self.root)
 				self.function_show_password_table()
 
 		else:
 			messagebox.showwarning("Login Failed", "You have not yet created a vault. Create one by entering the master password")
-			# self.login_window.destroy()
 			self.open_create_vault_window()
 
 	def open_create_vault_window(self):
@@ -152,13 +157,13 @@ class UserInterface:
 		frame = tk.Frame(self.create_master_password_window)
 		frame.pack(side='top')
 
-		prompt_label = tk.Label(frame, text="\nEnter master password for the new vault", font=('Constantia', 14), justify="left")
+		prompt_label = tk.Label(frame, text="\nEnter master password for the new vault", font=FontStyles.HEADING3.value, justify="left")
 		prompt_label.pack(side='top', padx=5, pady=5, anchor="w")
 
-		self.create_master_password_field = tk.Entry(frame, show=u'•', width=30, font=('Constantia', 14), background="#fff")
+		self.create_master_password_field = tk.Entry(frame, show=u'•', width=30, font=FontStyles.HEADING3.value, background="#fff")
 		self.create_master_password_field.pack(side='top', padx=5, pady=15)
 
-		create_btn = tk.Button(frame, text="Create", width=10, font=('Constantia', 14), command=partial(self.command_create_password_vault, None))
+		create_btn = tk.Button(frame, text="Create", width=10, font=FontStyles.HEADING3.value, command=partial(self.command_create_password_vault, None))
 		create_btn.pack(side='top', padx=5, pady=15)
 
 		self.create_master_password_window.update()
@@ -178,42 +183,34 @@ class UserInterface:
 
 		self.root.withdraw()
 		try:
-			self.login_window.destroy()
-		except AttributeError:
 			self.create_master_password_window.destroy()
+		except AttributeError:
+			pass
 
 		self.password_table_window = tk.Toplevel()
 		self.password_table_window.iconbitmap(".\\icons\\key_icon.ico")
 		self.password_table_window.title("Password Manager")
+		self.password_table_window.geometry("1200x650")
+		self.password_table_window.focus()
 		self.password_table_window.protocol("WM_DELETE_WINDOW", self.close_all_windows)
 
-		top_frame = tk.Frame(self.password_table_window)
-		top_frame.pack(side='top', fill='both')
-
-		top_left_frame = tk.Frame(master=top_frame)
-		top_left_frame.pack(side='left', pady=0)
+		top_frame = ScrolledFrame(master=self.password_table_window, height=400)
+		top_frame.pack(side='top', padx=(20, 20), pady=(20, 20), fill=tk.BOTH)
 
 		bottom_frame = tk.Frame(self.password_table_window)
 		bottom_frame.pack(side='top')
 
-		# Create scrollbar
-		password_table_scrollbar = tk.Scrollbar(master=top_frame, orient=tk.VERTICAL)
-		password_table_scrollbar.pack(side='right', fill='y')
-
-		# Create tree view
+		# Define columns in the TreeView
 		column_headings = ('SL.NO.', 'WEBSITE', 'USERNAME', 'PASSWORD')
-		self.password_table = ttk.Treeview(master=top_left_frame, columns=column_headings, padding=0, show='headings', selectmode='browse',
-										   yscrollcommand=password_table_scrollbar.set, height=3)
-		self.password_table.pack(side='top', anchor='nw', padx=5)
-		self.password_table.column("SL.NO.", width=45, anchor='center')
+		self.password_table = ttk.Treeview(master=top_frame, columns=column_headings, padding=0, show='headings', selectmode='browse', height=14)
+		self.password_table.pack(side='top', anchor='nw', fill=tk.BOTH)
+
+		# Format columns in the tree view
+		self.password_table.column("SL.NO.", width=100, anchor='center', stretch=NO)
 		self.password_table.column("WEBSITE", anchor='center')
 		self.password_table.column("USERNAME", anchor='center')
 		self.password_table.column("PASSWORD", anchor='center')
 		self.password_table.update()
-
-		password_table_scrollbar.configure(command=self.password_table.yview)
-		self.password_table.configure(yscrollcommand=password_table_scrollbar.set)
-		self.password_table_window.update()
 
 		# Bind the left and right click actions to functions
 		self.password_table.bind('<ButtonRelease-1>', self.password_table_focus)
@@ -224,31 +221,35 @@ class UserInterface:
 			self.password_table.heading(heading, text=heading)
 
 		# Adjust the row height tree view widget
-		row_style = ttk.Style(top_left_frame)
-		row_style.configure('Treeview', rowheight=25)
+		row_style = ttk.Style()
+		row_style.configure('Treeview', rowheight=45, font=('Consolas', 12))
+		row_style.configure('Treeview.Heading', font=FontStyles.HEADING3.value)
+		row_style.map('Treeview', background=[('selected', '#ff79c6')])
 
 		# Add the buttons
-		self.show_passwords_button = tk.Button(master=bottom_frame, text="Show passwords", width=15, command=self.command_show_or_hide_passwords)
-		self.show_passwords_button.grid(row=0, column=0, padx=5, pady=5)
+		self.show_passwords_button = tk.Button(master=bottom_frame, text="Show passwords", width=15, font=FontStyles.NORMAL_TEXT.value, command=self.command_show_or_hide_passwords)
+		self.show_passwords_button.grid(row=0, column=0, padx=10, pady=(20, 10))
 
-		add_credentials_button = tk.Button(bottom_frame, text="Add credentials", width=15, command=self.open_add_credentials_window)
-		add_credentials_button.grid(row=0, column=1, padx=5, pady=5)
+		add_credentials_button = tk.Button(bottom_frame, text="Add credentials", width=15, font=FontStyles.NORMAL_TEXT.value, command=self.open_add_credentials_window)
+		add_credentials_button.grid(row=0, column=1, padx=10, pady=(20, 10))
 
-		change_master_key_button = tk.Button(bottom_frame, text="Change master key", width=15, command=self.open_change_master_password_window)
-		change_master_key_button.grid(row=0, column=2, padx=5, pady=5)
+		change_master_key_button = tk.Button(bottom_frame, text="Change Master Password", width=22, font=FontStyles.NORMAL_TEXT.value, command=self.open_change_master_password_window)
+		change_master_key_button.grid(row=0, column=2, padx=10, pady=(20, 10))
 
-		delete_all_button = tk.Button(bottom_frame, text="Delete all", width=15, command=self.open_delete_all_credentials_window)
-		delete_all_button.grid(row=1, column=0, padx=5, pady=5)
+		delete_all_button = tk.Button(bottom_frame, text="Delete all", width=15, font=FontStyles.NORMAL_TEXT.value, command=self.open_delete_all_credentials_window)
+		delete_all_button.grid(row=1, column=0, padx=10, pady=10)
 
-		logout_button = tk.Button(bottom_frame, text="Logout", width=15, command=self.open_logout_window)
-		logout_button.grid(row=1, column=1, padx=5, pady=5)
+		logout_button = tk.Button(bottom_frame, text="Logout", width=15, font=FontStyles.NORMAL_TEXT.value, command=self.open_logout_window)
+		logout_button.grid(row=1, column=1, padx=10, pady=10)
+
+		logout_button = tk.Button(bottom_frame, text="Help", width=15, font=FontStyles.NORMAL_TEXT.value, command=self.open_help_documentation)
+		logout_button.grid(row=1, column=2, padx=10, pady=10, sticky="w")
 
 		self.function_update_password_table()
-		# self.password_table_window.update()
 
 		# Assign alternating colors to rows of the table
-		self.password_table.tag_configure('odd_row', background='#cfd1d4')
-		self.password_table.tag_configure('even_row', background='white')
+		self.password_table.tag_configure('odd_row', background='#282a36')
+		# self.password_table.tag_configure('even_row', background='white')
 
 		self.password_table_window.update()
 		self.center_position_window(self.password_table_window)
@@ -267,10 +268,10 @@ class UserInterface:
 		for idx, values in enumerate(values_to_insert):
 			row_id += 1
 			if mask or (mask is None):
-				self.password_table.insert("", "end", iid=str(row_id), values=(values[0], values[1], values[2], '*' * len(values[3])), tags=(tags, ))
+				self.password_table.insert("", "end", iid=str(row_id), values=(values[0], values[1], values[2], '*' * len(values[3])), tags=(tags,))
 				self.show_passwords_button.configure(text="Show passwords")
 			else:
-				self.password_table.insert("", "end", iid=str(row_id), values=(values[0], values[1], values[2], values[3]), tags=(tags, ))
+				self.password_table.insert("", "end", iid=str(row_id), values=(values[0], values[1], values[2], values[3]), tags=(tags,))
 				self.show_passwords_button.configure(text="Hide passwords")
 			tags = 'even_row' if tags == 'odd_row' else 'odd_row'
 			self.password_table_window.update()
@@ -296,32 +297,32 @@ class UserInterface:
 		self.add_entry_window.title("Add Credentials")
 		self.add_entry_window.bind('<Return>', self.command_add_credentials)
 
-		add_website_label = tk.Label(self.add_entry_window, text="Enter the website")
-		add_website_label.grid(row=0, column=0, padx=5, pady=5, sticky='w')
+		add_website_label = tk.Label(self.add_entry_window, text="Enter the website", font=FontStyles.NORMAL_TEXT.value)
+		add_website_label.grid(row=0, column=0, padx=(20, 5), pady=(30, 10), sticky='w')
 
-		self.add_website_field = tk.Entry(self.add_entry_window)
-		self.add_website_field.grid(row=0, column=1, columnspan=2, padx=5, pady=5, sticky='ew')
+		self.add_website_field = tk.Entry(self.add_entry_window, font=FontStyles.NORMAL_TEXT.value)
+		self.add_website_field.grid(row=0, column=1, columnspan=2, padx=(5, 20), pady=(30, 10), sticky='ew')
 
-		add_username_label = tk.Label(self.add_entry_window, text="Enter the username")
-		add_username_label.grid(row=1, column=0, padx=5, pady=5, sticky='w')
+		add_username_label = tk.Label(self.add_entry_window, text="Enter the username", font=FontStyles.NORMAL_TEXT.value)
+		add_username_label.grid(row=1, column=0, padx=(20, 5), pady=5, sticky='w')
 
-		self.add_username_field = tk.Entry(self.add_entry_window)
-		self.add_username_field.grid(row=1, column=1, columnspan=2, padx=5, pady=5, sticky='ew')
+		self.add_username_field = tk.Entry(self.add_entry_window, font=FontStyles.NORMAL_TEXT.value)
+		self.add_username_field.grid(row=1, column=1, columnspan=2, padx=(5, 20), pady=5, sticky='ew')
 
-		add_password_label = tk.Label(self.add_entry_window, text="Enter the password")
-		add_password_label.grid(row=2, column=0, padx=5, pady=5, sticky='w')
+		add_password_label = tk.Label(self.add_entry_window, text="Enter the password", font=FontStyles.NORMAL_TEXT.value)
+		add_password_label.grid(row=2, column=0, padx=(20, 5), pady=10, sticky='w')
 
-		self.add_password_field = tk.Entry(self.add_entry_window)
-		self.add_password_field.grid(row=2, column=1, columnspan=2, padx=5, pady=5, sticky='ew')
+		self.add_password_field = tk.Entry(self.add_entry_window, font=FontStyles.NORMAL_TEXT.value)
+		self.add_password_field.grid(row=2, column=1, columnspan=2, padx=(5, 20), pady=10, sticky='ew')
 
-		add_button = tk.Button(self.add_entry_window, text='Add', command=partial(self.command_add_credentials, None))
-		add_button.grid(row=3, column=0, padx=5, pady=5, sticky='ew')
+		add_button = tk.Button(self.add_entry_window, text='Add', font=FontStyles.NORMAL_TEXT.value, command=partial(self.command_add_credentials, None))
+		add_button.grid(row=3, column=0, padx=(20, 5), pady=(20, 20), sticky='ew')
 
-		generate_password_button = tk.Button(self.add_entry_window, text='Generate Password', command=partial(self.command_generate_password, "add"))
-		generate_password_button.grid(row=3, column=1, padx=5, pady=5, sticky='ew')
+		generate_password_button = tk.Button(self.add_entry_window, text='Generate Password', width=20, font=FontStyles.NORMAL_TEXT.value, command=partial(self.command_generate_password, "add"))
+		generate_password_button.grid(row=3, column=1, padx=5, pady=(20, 20), sticky='ew')
 
-		cancel_button = tk.Button(self.add_entry_window, text='Cancel', command=lambda: self.add_entry_window.destroy())
-		cancel_button.grid(row=3, column=2, padx=5, pady=5, sticky='ew')
+		cancel_button = tk.Button(self.add_entry_window, text='Cancel', width=10, font=FontStyles.NORMAL_TEXT.value, command=lambda: self.add_entry_window.destroy())
+		cancel_button.grid(row=3, column=2, padx=(5, 20), pady=(20, 20), sticky='ew')
 
 		self.center_position_window(self.add_entry_window)
 
@@ -390,35 +391,35 @@ class UserInterface:
 			self.update_password_field.insert('0', string=password)
 
 	def open_change_master_password_window(self):
-		"""Function callback for the 'Change master key' button on the 'Password Manager' window."""
+		"""Function callback for the 'Change Master Password' button on the 'Password Manager' window."""
 		self.change_master_passkey_window = tk.Toplevel()
 		self.change_master_passkey_window.iconbitmap(".\\icons\\key_icon.ico")
-		self.change_master_passkey_window.title = "Change the master password"
+		self.change_master_passkey_window.title("Change the master password")
 		self.change_master_passkey_window.bind('<Return>', self.command_change_master_password)
 
-		current_password_label = tk.Label(master=self.change_master_passkey_window, text="Enter the current master password")
-		current_password_label.grid(row=0, column=0, padx=5, pady=5, sticky='e')
+		current_password_label = tk.Label(master=self.change_master_passkey_window, text="Enter the current master password", font=FontStyles.NORMAL_TEXT.value)
+		current_password_label.grid(row=0, column=0, padx=(20, 5), pady=(30, 10), sticky='w')
 
-		self.current_pass_field = tk.Entry(self.change_master_passkey_window)
-		self.current_pass_field.grid(row=0, column=1, padx=5, pady=5, sticky='ew')
+		self.current_pass_field = tk.Entry(self.change_master_passkey_window, font=FontStyles.NORMAL_TEXT.value)
+		self.current_pass_field.grid(row=0, column=1, padx=(5, 20), pady=(30, 10), sticky='ew')
 
-		new_password_label = tk.Label(master=self.change_master_passkey_window, text="Enter the new master password")
-		new_password_label.grid(row=1, column=0, padx=5, pady=5, sticky='e')
+		new_password_label = tk.Label(master=self.change_master_passkey_window, text="Enter the new master password", font=FontStyles.NORMAL_TEXT.value)
+		new_password_label.grid(row=1, column=0, padx=(20, 5), pady=5, sticky='w')
 
-		self.new_password_field = tk.Entry(self.change_master_passkey_window)
-		self.new_password_field.grid(row=1, column=1, padx=5, pady=5, sticky='ew')
+		self.new_password_field = tk.Entry(self.change_master_passkey_window, font=FontStyles.NORMAL_TEXT.value)
+		self.new_password_field.grid(row=1, column=1, padx=(5, 20), pady=5, sticky='ew')
 
-		confirm_password_label = tk.Label(master=self.change_master_passkey_window, text="Confirm the new master password")
-		confirm_password_label.grid(row=2, column=0, padx=5, pady=5, sticky='e')
+		confirm_password_label = tk.Label(master=self.change_master_passkey_window, text="Confirm the new master password", font=FontStyles.NORMAL_TEXT.value)
+		confirm_password_label.grid(row=2, column=0,  padx=(20, 5), pady=10, sticky='e')
 
-		self.confirm_password_field = tk.Entry(self.change_master_passkey_window)
-		self.confirm_password_field.grid(row=2, column=1, padx=5, pady=5, sticky='ew')
+		self.confirm_password_field = tk.Entry(self.change_master_passkey_window, font=FontStyles.NORMAL_TEXT.value)
+		self.confirm_password_field.grid(row=2, column=1, padx=(5, 20), pady=10, sticky='ew')
 
-		change_password_button = tk.Button(self.change_master_passkey_window, text='Change Master Password', command=partial(self.command_change_master_password, None))
-		change_password_button.grid(row=3, column=0, padx=5, pady=5, sticky='ew')
+		change_password_button = tk.Button(self.change_master_passkey_window, text='Change Master Password', font=FontStyles.NORMAL_TEXT.value, command=partial(self.command_change_master_password, None))
+		change_password_button.grid(row=3, column=0, padx=(20, 5), pady=(20, 20), sticky='ew')
 
-		cancel_button = tk.Button(self.change_master_passkey_window, text='Cancel', command=lambda: self.change_master_passkey_window.destroy())
-		cancel_button.grid(row=3, column=1, padx=5, pady=5, sticky='ew')
+		cancel_button = tk.Button(self.change_master_passkey_window, text='Cancel', font=FontStyles.NORMAL_TEXT.value, command=lambda: self.change_master_passkey_window.destroy())
+		cancel_button.grid(row=3, column=1, padx=(5, 20), pady=(20, 20), sticky='ew')
 
 		self.center_position_window(self.change_master_passkey_window)
 
@@ -461,12 +462,30 @@ class UserInterface:
 
 	def open_logout_window(self):
 		"""Function callback for the 'Logout' button on the 'Password Manager' window."""
+
 		ans = messagebox.askyesnocancel('Logout', 'Are you sure you want to log out of the vault')
 		if ans:
 			self.close_all_windows()
 			messagebox.showinfo('Logout', 'Goodbye! Have a nice day ahead')
 		else:
 			self.password_table_window.wait_window()
+
+	@staticmethod
+	def open_help_documentation():
+		"""Function callback for the 'Help' button on the 'Password manager' window."""
+		help_filename = "README.html"
+		webbrowser.open(help_filename)
+
+		# for path, directory, file in os.walk('.'):
+		# 	if file != help_filename:
+		# 		with open('README.md', 'r', encoding='cp1252') as markdown_file:
+		# 			markdown_string = markdown_file.read()
+		# 			html_string = markdown.markdown(markdown_string)
+		#
+		# 		with open(help_filename, 'w') as html_file:
+		# 			html_file.write(html_string)
+		# markdown_file.close()
+		# html_file.close()
 
 	def create_right_click_menu(self, event):
 		"""Function to create the right-click menu when right-clicked on the table entries."""
@@ -476,9 +495,9 @@ class UserInterface:
 		column = self.password_table.identify_column(event.x)
 		# self.update_or_delete = self.password_table.item(row)['values']
 		right_click_menu = tk.Menu(self.password_table_window, tearoff=0)
-		right_click_menu.add_command(label='Update', command=lambda: self.open_update_credentials_window(row))
-		right_click_menu.add_command(label='Delete', command=lambda: self.open_delete_credentials(row))
-		right_click_menu.add_command(label='Copy', command=lambda: self.command_copy_credentials(row, column))
+		right_click_menu.add_command(label='Update', command=lambda: self.open_update_credentials_window(row), font=FontStyles.NORMAL_TEXT.value)
+		right_click_menu.add_command(label='Delete', command=lambda: self.open_delete_credentials(row), font=FontStyles.NORMAL_TEXT.value)
+		right_click_menu.add_command(label='Copy', command=lambda: self.command_copy_credentials(row, column), font=FontStyles.NORMAL_TEXT.value)
 		right_click_menu.tk_popup(event.x_root, event.y_root)
 
 	def open_update_credentials_window(self, row):
@@ -567,8 +586,12 @@ class UserInterface:
 	@staticmethod
 	def center_position_window(window):
 		"""Function to center a given window on the main screen."""
-		window_width = window.winfo_reqwidth()
-		window_height = window.winfo_reqheight()
+		# Let Tk apply pending geometry/layout so the real window size is known
+		window.update_idletasks()
+
+		# Actual size (honours geometry("WxH")); fall back to requested size if not yet set
+		window_width = window.winfo_width() if window.winfo_width() > 1 else window.winfo_reqwidth()
+		window_height = window.winfo_height() if window.winfo_height() > 1 else window.winfo_reqheight()
 
 		position_x = int((window.winfo_screenwidth() / 2) - (window_width / 2))
 		position_y = int((window.winfo_screenheight() / 2) - (window_height / 2))
