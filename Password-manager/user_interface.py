@@ -586,8 +586,12 @@ class UserInterface:
 	@staticmethod
 	def center_position_window(window):
 		"""Function to center a given window on the main screen."""
-		window_width = window.winfo_reqwidth()
-		window_height = window.winfo_reqheight()
+		# Let Tk apply pending geometry/layout so the real window size is known
+		window.update_idletasks()
+
+		# Actual size (honours geometry("WxH")); fall back to requested size if not yet set
+		window_width = window.winfo_width() if window.winfo_width() > 1 else window.winfo_reqwidth()
+		window_height = window.winfo_height() if window.winfo_height() > 1 else window.winfo_reqheight()
 
 		position_x = int((window.winfo_screenwidth() / 2) - (window_width / 2))
 		position_y = int((window.winfo_screenheight() / 2) - (window_height / 2))
