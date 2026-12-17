@@ -59,7 +59,7 @@ class UserInterface:
 		welcome_label = tk.Label(right_top_frame, text="Welcome to your \nPassword manager !", font=FontStyles.HEADING1.value)
 		welcome_label.pack(side='top', padx=5, pady=25)
 
-		description_label = tk.Label(right_top_frame, text="\nYour personal vault to manage all your \npasswords in one place.\n\nOne password to remember them all !!!",
+		description_label = tk.Label(right_top_frame, text="\nOne for PayPal, one for Outlook, \nOne for Gmail, one for Facebook,.\n\n And one password to rule them all !!!",
 									font=FontStyles.HEADING2.value)
 		description_label.pack(side='top', padx=5, pady=5)
 
